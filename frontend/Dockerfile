@@ -11,6 +11,12 @@ RUN bun install --frozen-lockfile
 
 COPY . .
 
+RUN chmod +x /app/docker-entrypoint.sh
+
+# Browser talks to the host-mapped API port, not the Compose service name.
+ENV NEXT_PUBLIC_API_URL=http://localhost:8000
+ENV NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+
 EXPOSE 3000
 
-CMD ["bun", "run", "dev", "--", "-H", "0.0.0.0"]
+ENTRYPOINT ["/app/docker-entrypoint.sh"]

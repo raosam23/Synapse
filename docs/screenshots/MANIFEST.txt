@@ -1,0 +1,9 @@
+01-login.png — Log in (unauthenticated)
+02-projects-empty.png — Projects empty state
+03-projects-list.png — Projects list with sample projects
+04-project-overview.png — Project overview + agent actions
+05-sprint-board.png — Sprint kanban (todo/doing/done + backlog)
+06-team-roster.png — Team roster with skills
+
+Produced by: bun run screenshots (frontend/)
+API: Playwright interception of http://localhost:8000 (no live LLM)

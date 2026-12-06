@@ -89,8 +89,9 @@ Tests mock the LLM so pytest/CI run without a provider. Live runs need `XAI_API_
 Auth is JWT in an httpOnly `access_token` cookie (not an `Authorization` header):
 
 - `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`
+- `GET /api/v1/users/?q=` — authenticated name/email typeahead for roster adds ([#93](https://github.com/raosam23/Synapse/issues/93)); empty/short `q` returns `[]`; returns only `id`, `name`, `email` (never `password_hash`)
 - Register and login set the cookie (`httponly`, `samesite=lax`) and return the user JSON only — the JWT is not in the response body
-- All `projects` (including `POST /projects/{id}/agents/run`), `team-members`, `sprints`, `tasks`, `task-dependencies`, `comments`, and `GET /auth/me` endpoints require a valid `access_token` cookie
+- All `projects` (including `POST /projects/{id}/agents/run`), `users` search, `team-members`, `sprints`, `tasks`, `task-dependencies`, `comments`, and `GET /auth/me` endpoints require a valid `access_token` cookie
 - A task's `created_by_id` is always set server-side from the authenticated user — never accepted from the client
 - A comment's `user_id` and `is_ai` are always set server-side — never accepted from the client
 - Creating a `TeamMember` requires an existing `User` and an existing `Project` (`project_id`); assigning a task to an unlinked `TeamMember` is rejected (`409`); the assignee must belong to the **same** project as the task (`409` if they do not)
@@ -101,7 +102,9 @@ Auth is JWT in an httpOnly `access_token` cookie (not an `Authorization` header)
 ```
 Synapse/
 ├── backend/           # FastAPI + LangGraph (Python)
-├── frontend/          # Next.js app
+├── frontend/          # Next.js app (Jira-like workspace for v1)
+├── docs/screenshots/  # README UI screenshots
+├── scripts/           # e.g. capture-screenshots.mjs
 ├── .github/           # Issue templates, workflows
 ├── docker-compose.yml # Postgres + app services
 ├── .env.example       # Local DB env template
@@ -114,7 +117,7 @@ Synapse/
 | Layer | Tech |
 |-------|------|
 | Backend | FastAPI, LangGraph, Python 3.12+ |
-| Frontend | Next.js, React |
+| Frontend | Next.js, React, Zustand, Tailwind |
 | Database | Postgres (Docker Compose + SQLModel/Alembic) |
 | Package managers | `uv` (backend), `bun` (frontend) |
 

@@ -17,12 +17,12 @@ The backend below is implemented and covered by tests. The Next.js app can regis
 | API | FastAPI, Pydantic v2, Uvicorn |
 | Data | SQLModel, SQLAlchemy async (`asyncpg`), Alembic (`psycopg`) |
 | Auth | JWT (`python-jose`) in an httpOnly cookie, passwords hashed with bcrypt |
-| Agents | LangGraph, `langchain-openai` (`ChatOpenAI`) |
+| Agents | LangGraph, `langchain-xai` (`ChatXAI` / Grok) |
 | Database | Postgres 15.4 |
 | Language | Python 3.12+ (`uv`) |
 | Checks | pytest, pytest-asyncio, Ruff |
 
-Settings load from the repo-root `.env` via `pydantic-settings` (`backend/app/core/config.py`). `LLM_MODEL` defaults to `gpt-4o`. Live agent calls need `OPENAI_API_KEY`. Tests mock the model, so pytest does not.
+Settings load from the repo-root `.env` via `pydantic-settings` (`backend/app/core/config.py`). `LLM_MODEL` defaults to `grok-3-mini`. Live agent calls need `XAI_API_KEY`. Tests mock the model, so pytest does not.
 
 ### Architecture
 
@@ -37,7 +37,7 @@ HTTP
                  ├─ app/models/    SQLModel tables
                  ├─ app/db/        async session
                  └─ app/agents/    called from the project agent routes
-                      ├─ llm.py        shared ChatOpenAI client
+                      ├─ llm.py        shared ChatXAI (Grok) client
                       ├─ graph.py      one compiled LangGraph per agent
                       ├─ analyzer.py   requirements → opinion + backlog tasks
                       ├─ planner.py    skill-based assignment
@@ -129,7 +129,7 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-Pytest migrates `synapse_test` and truncates that database only. It does not use `synapse_db`, which is what local uvicorn uses. Agent tests replace the LLM client, so they run without `OPENAI_API_KEY`.
+Pytest migrates `synapse_test` and truncates that database only. It does not use `synapse_db`, which is what local uvicorn uses. Agent tests replace the LLM client, so they run without `XAI_API_KEY`.
 
 ---
 

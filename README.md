@@ -1,6 +1,6 @@
 # Synapse
 
-[![CI](https://img.shields.io/github/actions/workflow/status/raosam23/Synapse/ci.yml?branch=main&label=CI)](https://github.com/raosam23/Synapse/actions/workflows/ci.yml) ![Status: in progress](https://img.shields.io/badge/status-in_progress-blue)
+[![CI](https://img.shields.io/github/actions/workflow/status/raosam23/Synapse/ci.yml?branch=main&label=CI)](https://github.com/raosam23/Synapse/actions/workflows/ci.yml) ![Status: v1.0.0 complete](https://img.shields.io/badge/status-v1.0.0_complete-brightgreen)
 
 **Synapse** is an AI-assisted scrum app. You create a project, paste requirements (team, duration, product details), and agents:
 

@@ -3,30 +3,42 @@
 import { useState } from "react";
 import { useProjectContext } from "@/components/project/ProjectProvider";
 import { ProjectTabs } from "@/components/project/ProjectTabs";
+import { UserSearchField } from "@/components/team/UserSearchField";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Alert } from "@/components/ui/Alert";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { teamMemberApi } from "@/lib/teamMember";
 import { useAuthStore } from "@/store/authStore";
+import type { UserSearchResult } from "@/types/auth";
 
 export default function TeamPage() {
   const { project, members, refreshMembers } = useProjectContext();
   const { user } = useAuthStore();
-  const [userId, setUserId] = useState(user?.id || "");
+  const [selectedUser, setSelectedUser] = useState<UserSearchResult | null>(
+    null,
+  );
   const [skills, setSkills] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const selfUser: UserSearchResult | null = user
+    ? { id: user.id, email: user.email, name: user.name }
+    : null;
+
   const addMember = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (!selectedUser) {
+      setError("Pick a user from the search suggestions first.");
+      return;
+    }
     setBusy(true);
     setMessage(null);
     setError(null);
     try {
       await teamMemberApi.create({
-        user_id: userId.trim(),
+        user_id: selectedUser.id,
         project_id: project.id,
         skills: skills
           .split(",")
@@ -35,6 +47,7 @@ export default function TeamPage() {
       });
       await refreshMembers();
       setSkills("");
+      setSelectedUser(null);
       setMessage("Team member added.");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to add member");
@@ -59,21 +72,19 @@ export default function TeamPage() {
     <div className="p-4">
       <h1 className="mb-1 text-xl font-semibold text-[#172B4D]">Team</h1>
       <p className="mb-3 text-sm text-[#5E6C84]">
-        Roster seats link an existing User to this project. There is no user
-        search API yet — paste a user UUID (your own id is prefilled).
+        Search registered Synapse users by name or email, then add them to this
+        project roster with skills.
       </p>
       <ProjectTabs projectId={project.id} />
 
       <form
-        onSubmit={addMember}
+        onSubmit={(event) => void addMember(event)}
         className="mb-4 grid gap-3 rounded-[3px] border border-[#DFE1E6] bg-white p-3 md:grid-cols-[1fr_1fr_auto]"
       >
-        <Input
-          label="User ID"
-          value={userId}
-          onChange={(e) => setUserId(e.target.value)}
-          required
-          hint={user ? `Your user id: ${user.id}` : undefined}
+        <UserSearchField
+          selected={selectedUser}
+          onSelect={setSelectedUser}
+          selfUser={selfUser}
         />
         <Input
           label="Skills"
@@ -86,7 +97,11 @@ export default function TeamPage() {
           <span className="invisible text-sm font-semibold" aria-hidden>
             Add
           </span>
-          <Button type="submit" variant="primary" disabled={busy}>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={busy || !selectedUser}
+          >
             {busy ? "Adding…" : "Add member"}
           </Button>
         </div>

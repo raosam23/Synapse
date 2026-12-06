@@ -1,84 +1,93 @@
 "use client";
-import { useState, type SubmitEvent } from "react";
-import { useProjectStore } from "@/store/projectStore";
-import { useRouter } from "next/navigation";
 
-const NewProjectFields = () => {
-  const [formData, setFormData] = useState({
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useProjectStore } from "@/store/projectStore";
+import { Button } from "@/components/ui/Button";
+import { Input, TextArea } from "@/components/ui/Input";
+import { Alert } from "@/components/ui/Alert";
+
+export default function NewProjectPage() {
+  const router = useRouter();
+  const { createProject, isLoading, error, clearError } = useProjectStore();
+  const [form, setForm] = useState({
     name: "",
     requirements: "",
-    duration_weeks: 0,
+    duration_weeks: 4,
   });
 
-  const handleChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const { name, value } = event.target as HTMLInputElement;
-    setFormData({
-      ...formData,
-      [name]: name === "duration_weeks" ? Number(value) : value,
-    });
-  };
-  const { createProject, isLoading, error } = useProjectStore();
-  const router = useRouter();
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    clearError();
     try {
-      await createProject(formData);
-      const newProject = useProjectStore.getState().currentProject;
-      if (newProject) {
-        router.push(`/projects/${newProject.id}`);
-      } else {
-        router.push("/projects");
-      }
-    } catch (error: unknown) {
-      console.error(error);
+      const project = await createProject({
+        name: form.name.trim(),
+        requirements: form.requirements.trim(),
+        duration_weeks: Number(form.duration_weeks),
+      });
+      router.push(`/projects/${project.id}`);
+    } catch {
+      // store error
     }
   };
 
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-  if (error) {
-    return <div>Error: {error}</div>;
-  }
   return (
-    <div>
-      <h1>New Project</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="name">Name</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-          />
+    <div className="mx-auto max-w-2xl p-4">
+      <h1 className="mb-1 text-xl font-semibold text-[#172B4D]">
+        Create project
+      </h1>
+      <p className="mb-4 text-sm text-[#5E6C84]">
+        Sprint length is fixed at 2 weeks for v1.
+      </p>
+
+      {error ? (
+        <div className="mb-3">
+          <Alert tone="danger">{error}</Alert>
         </div>
-        <div>
-          <label htmlFor="requirements">Requirements</label>
-          <textarea
-            id="requirements"
-            name="requirements"
-            value={formData.requirements}
-            onChange={handleChange}
-          />
+      ) : null}
+
+      <form
+        onSubmit={onSubmit}
+        className="space-y-3 rounded-[3px] border border-[#DFE1E6] bg-white p-4"
+      >
+        <Input
+          label="Name"
+          value={form.name}
+          onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))}
+          required
+        />
+        <TextArea
+          label="Requirements"
+          value={form.requirements}
+          onChange={(e) =>
+            setForm((s) => ({ ...s, requirements: e.target.value }))
+          }
+          hint="Include team, duration, and project details."
+          required
+          className="min-h-40"
+        />
+        <Input
+          label="Duration (weeks)"
+          type="number"
+          min={1}
+          value={form.duration_weeks}
+          onChange={(e) =>
+            setForm((s) => ({
+              ...s,
+              duration_weeks: Number(e.target.value),
+            }))
+          }
+          required
+        />
+        <div className="flex justify-end gap-2 pt-2">
+          <Button type="button" variant="subtle" onClick={() => router.back()}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" disabled={isLoading}>
+            {isLoading ? "Creating…" : "Create"}
+          </Button>
         </div>
-        <div>
-          <label htmlFor="duration_weeks">Duration Weeks</label>
-          <input
-            type="number"
-            id="duration_weeks"
-            name="duration_weeks"
-            value={formData.duration_weeks}
-            onChange={handleChange}
-          />
-        </div>
-        <button type="submit">Create Project</button>
       </form>
     </div>
   );
-};
-
-export default NewProjectFields;
+}

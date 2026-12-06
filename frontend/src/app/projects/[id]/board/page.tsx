@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useProjectContext } from "@/components/project/ProjectProvider";
 import { ProjectTabs } from "@/components/project/ProjectTabs";
 import { KanbanBoard } from "@/components/board/KanbanBoard";
@@ -14,18 +14,28 @@ import { useTaskStore } from "@/store/taskStore";
 import type { Task, TaskStatus } from "@/types/task";
 
 function BoardContent() {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const { project, tasks, members, sprints } = useProjectContext();
   const { updateTask } = useTaskStore();
-  const [selected, setSelected] = useState<Task | null>(null);
+  const [pickedId, setPickedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const taskId = searchParams.get("task");
-    if (!taskId) return;
-    const found = tasks.find((task) => task.id === taskId);
-    if (found) setSelected(found);
-  }, [searchParams, tasks]);
+  const urlTaskId = searchParams.get("task");
+  const selectedId = pickedId ?? urlTaskId;
+  const selected = selectedId
+    ? (tasks.find((task) => task.id === selectedId) ?? null)
+    : null;
+
+  const openTask = (task: Task) => setPickedId(task.id);
+
+  const closeTask = () => {
+    setPickedId(null);
+    if (urlTaskId) {
+      router.replace(pathname);
+    }
+  };
 
   const onMoveTask = async (taskId: string, status: TaskStatus) => {
     setError(null);
@@ -37,9 +47,7 @@ function BoardContent() {
   };
 
   const onUpdate = async (taskId: string, data: Partial<Task>) => {
-    const updated = await updateTask(taskId, data);
-    setSelected(updated);
-    return updated;
+    return updateTask(taskId, data);
   };
 
   return (
@@ -68,18 +76,19 @@ function BoardContent() {
         <KanbanBoard
           tasks={tasks}
           members={members}
-          onOpenTask={setSelected}
+          onOpenTask={openTask}
           onMoveTask={onMoveTask}
         />
       )}
 
       {selected ? (
         <TaskDetailPanel
+          key={selected.id}
           task={selected}
           members={members}
           sprints={sprints}
           projectTasks={tasks}
-          onClose={() => setSelected(null)}
+          onClose={closeTask}
           onUpdate={onUpdate}
         />
       ) : null}

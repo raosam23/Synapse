@@ -117,6 +117,7 @@ export default function ListPage() {
 
       {selected ? (
         <TaskDetailPanel
+          key={selected.id}
           task={selected}
           members={members}
           sprints={sprints}

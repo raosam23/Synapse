@@ -53,22 +53,8 @@ export function TaskDetailPanel({
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    setDraft({
-      title: task.title,
-      description: task.description || "",
-      status: task.status,
-      assignee_id: task.assignee_id || "",
-      sprint_id: task.sprint_id || "",
-      story_points: task.story_points?.toString() || "",
-      risk_flag:
-        task.risk_flag === null || task.risk_flag === undefined
-          ? ""
-          : task.risk_flag
-            ? "true"
-            : "false",
-    });
-  }, [task]);
+  // Draft is initialized from `task` on mount. Parents should remount this
+  // panel with key={task.id} when opening a different issue.
 
   useEffect(() => {
     let cancelled = false;

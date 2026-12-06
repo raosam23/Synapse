@@ -72,12 +72,9 @@ async function apiRequest<T>(
   }
 
   if (!response.ok) {
-    if (response.status === 401 && typeof window !== "undefined") {
+    if (response.status === 401) {
+      // AuthGuard watches the store and routes to /login.
       useAuthStore.getState().clearAuth();
-      const pathName = window.location.pathname;
-      if (!pathName.startsWith("/login") && !pathName.startsWith("/register")) {
-        window.location.assign(`/login?next=${encodeURIComponent(pathName)}`);
-      }
     }
     throw await parseError(response);
   }
